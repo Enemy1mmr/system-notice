@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070a">
+<title>ВНИМАНИЕ</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>">
+<style>
+  :root{
+    --red:#ff2d3f;
+    --red-soft:#ff5c6a;
+    --ink:#05070a;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:var(--ink);
+    color:#e8ecf1;
+    font-family:var(--sans);
+    overflow:hidden;
+    overscroll-behavior:none;
+  }
+  .screen{
+    position:fixed;
+    inset:0;
+    display:grid;
+    place-items:center;
+    padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));
+    transition:opacity .5s ease, transform .5s ease;
+  }
+  .screen[hidden]{display:none}
+
+  /* ============ ЭКРАН 1: «ВЗЛОМ» ============ */
+  .hack{
+    background:
+      radial-gradient(120% 80% at 50% 0%, #1a0a0d 0%, transparent 60%),
+      radial-gradient(90% 70% at 50% 110%, #12060a 0%, transparent 55%),
+      var(--ink);
+    overflow:hidden;
+  }
+  .hack::before{
+    content:"";
+    position:absolute;
+    inset:-20%;
+    background:repeating-linear-gradient(
+      0deg,
+      rgba(255,45,63,.055) 0 1px,
+      transparent 1px 3px
+    );
+    pointer-events:none;
+    animation:drift 8s linear infinite;
+  }
+  @keyframes drift{to{transform:translateY(3px)}}
+  .hack::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:radial-gradient(60% 50% at 50% 45%, rgba(255,45,63,.14), transparent 70%);
+    pointer-events:none;
+    animation:pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{50%{opacity:.55}}
+
+  .hack-box{
+    position:relative;
+    z-index:2;
+    width:min(640px,100%);
+    text-align:center;
+  }
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.28em;
+    text-transform:uppercase;
+    color:var(--red);
+    border:1px solid rgba(255,45,63,.45);
+    background:rgba(255,45,63,.07);
+    border-radius:999px;
+    padding:7px 14px 7px 12px;
+    margin-bottom:22px;
+  }
+  .badge i{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--red);
+    box-shadow:0 0 10px var(--red);
+    animation:blink 1s steps(2,end) infinite;
+    font-style:normal;
+  }
+  @keyframes blink{50%{opacity:.15}}
+
+  .hack-title{
+    font-family:var(--mono);
+    font-weight:800;
+    font-size:clamp(27px,7.2vw,54px);
+    line-height:1.06;
+    letter-spacing:-.01em;
+    text-transform:uppercase;
+    color:#fff;
+    text-shadow:
+      0 0 22px rgba(255,45,63,.55),
+      0 0 60px rgba(255,45,63,.25);
+    animation:glitch 4.5s infinite;
+  }
+  @keyframes glitch{
+    0%,92%,100%{transform:none;filter:none}
+    93%{transform:translate(-2px,1px) skewX(-1deg);filter:hue-rotate(20deg)}
+    94%{transform:translate(3px,-1px);filter:hue-rotate(-25deg)}
+    95%{transform:none}
+    96%{transform:translate(-1px,0) skewX(1.5deg)}
+    97%{transform:none}
+  }
+  .hack-sub{
+    margin-top:16px;
+    color:#9aa6b4;
+    font-size:clamp(13px,3.4vw,15px);
+    line-height:1.55;
+    max-width:44ch;
+    margin-inline:auto;
+  }
+  .hack-sub b{color:#cfd8e3;font-weight:600}
+
+  .log{
+    margin:26px auto 0;
+    width:min(430px,100%);
+    text-align:left;
+    font-family:var(--mono);
+    font-size:11.5px;
+    line-height:1.85;
+    color:#7d8a99;
+    min-height:calc(6 * 1.85em);
+  }
+  .log div{opacity:0;animation:lineIn .25s ease forwards}
+  .log div.ok{color:#5bd68a}
+  .log div.bad{color:var(--red-soft)}
+  .log .d{color:#4b5663}
+  @keyframes lineIn{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:none}}
+
+  .bar-wrap{
+    margin:22px auto 8px;
+    width:min(430px,100%);
+    height:6px;
+    border-radius:99px;
+    background:rgba(255,255,255,.07);
+    overflow:hidden;
+  }
+  .bar{
+    height:100%;
+    width:0;
+    border-radius:99px;
+    background:linear-gradient(90deg,var(--red),#ff7a55);
+    box-shadow:0 0 14px rgba(255,45,63,.7);
+    transition:width 1.4s cubic-bezier(.3,.9,.3,1);
+  }
+  .bar.full{width:100%}
+
+  .counter{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:#67727f;
+  }
+  .counter b{color:var(--red-soft);font-weight:600}
+
+  .btn{
+    margin-top:30px;
+    appearance:none;
+    cursor:pointer;
+    font-family:var(--mono);
+    font-size:clamp(15px,4vw,17px);
+    font-weight:700;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:#fff;
+    background:rgba(255,45,63,.1);
+    border:1.5px solid var(--red);
+    border-radius:12px;
+    padding:16px 54px;
+    box-shadow:0 0 0 0 rgba(255,45,63,.5), inset 0 0 24px rgba(255,45,63,.12);
+    transition:background .2s ease, box-shadow .3s ease, transform .12s ease, opacity .3s ease;
+    opacity:0;
+    pointer-events:none;
+  }
+  .btn.ready{opacity:1;pointer-events:auto;animation:okPulse 2.2s ease-in-out infinite}
+  @keyframes okPulse{
+    0%,100%{box-shadow:0 0 0 0 rgba(255,45,63,.45), inset 0 0 24px rgba(255,45,63,.12)}
+    50%{box-shadow:0 0 0 10px rgba(255,45,63,0), inset 0 0 34px rgba(255,45,63,.22)}
+  }
+  .btn:hover{background:var(--red);color:#0a0a0a;animation:none;box-shadow:0 0 34px rgba(255,45,63,.55)}
+  .btn:active{transform:scale(.97)}
+
+  /* ============ ЭКРАН 2: ДР ============ */
+  .bday{
+    background:
+      radial-gradient(70% 55% at 15% 12%, #ff6fb3 0%, transparent 58%),
+      radial-gradient(65% 55% at 88% 8%, #ffc44d 0%, transparent 52%),
+      radial-gradient(85% 65% at 82% 95%, #8b46ff 0%, transparent 60%),
+      radial-gradient(80% 60% at 8% 92%, #2ec7ff 0%, transparent 58%),
+      #ff4d94;
+    overflow:hidden;
+    opacity:0;
+  }
+  .bday.show{opacity:1}
+  .bday canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+  .bday-box{
+    position:relative;
+    z-index:3;
+    text-align:center;
+    width:min(760px,100%);
+    color:#fff;
+  }
+  .cake{
+    font-size:clamp(46px,13vw,78px);
+    line-height:1;
+    filter:drop-shadow(0 10px 22px rgba(0,0,0,.28));
+    animation:bob 3.4s ease-in-out infinite;
+  }
+  @keyframes bob{50%{transform:translateY(-9px) rotate(-2deg)}}
+
+  .eyebrow{
+    margin-top:18px;
+    font-family:var(--mono);
+    font-size:clamp(10px,2.9vw,13px);
+    letter-spacing:.42em;
+    text-transform:uppercase;
+    color:rgba(255,255,255,.92);
+    text-shadow:0 2px 16px rgba(120,0,60,.35);
+  }
+  .name{
+    margin-top:6px;
+    font-family:var(--sans);
+    font-weight:900;
+    font-size:clamp(46px,14.5vw,124px);
+    line-height:.94;
+    letter-spacing:-.035em;
+    text-shadow:
+      0 4px 0 rgba(0,0,0,.08),
+      0 18px 50px rgba(90,0,60,.35);
+    animation:pop .7s cubic-bezier(.2,1.4,.4,1) both;
+  }
+  @keyframes pop{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+
+  .nick{
+    display:inline-block;
+    margin-top:14px;
+    font-family:var(--mono);
+    font-weight:700;
+    font-size:clamp(15px,4.8vw,25px);
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:#3a0a22;
+    background:linear-gradient(180deg,#fff,#ffe6f1);
+    border-radius:999px;
+    padding:9px 26px 10px;
+    box-shadow:0 10px 28px rgba(90,0,60,.3);
+    transform:rotate(-2deg);
+  }
+  .wish{
+    margin:26px auto 0;
+    max-width:40ch;
+    font-size:clamp(14px,3.9vw,18px);
+    line-height:1.65;
+    color:rgba(255,255,255,.97);
+    text-shadow:0 2px 18px rgba(90,0,60,.35);
+  }
+  .joke{
+    margin-top:22px;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:rgba(255,255,255,.72);
+  }
+  .balloon{
+    position:absolute;
+    bottom:-180px;
+    font-size:38px;
+    opacity:.9;
+    animation:float linear infinite;
+    pointer-events:none;
+    filter:drop-shadow(0 8px 14px rgba(0,0,0,.15));
+  }
+  @keyframes float{
+    to{transform:translateY(-120vh) rotate(24deg);opacity:0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<!-- ЭКРАН 1 -->
+<section class="screen hack" id="hack">
+  <div class="hack-box">
+    <div class="badge"><i></i> Security breach detected</div>
+    <h1 class="hack-title">Ваши данные<br>были украдены</h1>
+    <p class="hack-sub">
+      Устройство скомпрометировано. <b>Все файлы, фото и переписки</b>
+      загружены на удалённый сервер.
+    </p>
+
+    <div class="log" id="log" aria-live="polite"></div>
+
+    <div class="bar-wrap"><div class="bar" id="bar"></div></div>
+    <div class="counter"><b id="pct">0</b>% · <b id="files">0</b> файлов отправлено</div>
+
+    <button class="btn" id="ok" type="button">ОК</button>
+  </div>
+</section>
+
+<!-- ЭКРАН 2 -->
+<section class="screen bday" id="bday" hidden>
+  <canvas id="confetti"></canvas>
+  <div class="bday-box">
+    <div class="cake">🎂</div>
+    <p class="eyebrow">С днём рождения</p>
+    <h2 class="name">Ангелина</h2>
+    <div><span class="nick">жопашница</span></div>
+    <p class="wish" id="wish"></p>
+    <p class="joke">P.S. это была шутка 🙂</p>
+  </div>
+</section>
+
+<script>
+(() => {
+  "use strict";
+
+  const hack    = document.getElementById("hack");
+  const bday    = document.getElementById("bday");
+  const logEl   = document.getElementById("log");
+  const bar     = document.getElementById("bar");
+  const pctEl   = document.getElementById("pct");
+  const filesEl = document.getElementById("files");
+  const okBtn   = document.getElementById("ok");
+  const wishEl  = document.getElementById("wish");
+
+  const LOG = [
+    ['<span class="d">$</span> connect 185.42.xx.xx … ok', "ok"],
+    ['<span class="d">$</span> scan /dcim · 4 812 файлов', ""],
+    ['<span class="d">$</span> scan /downloads · 1 936 файлов', ""],
+    ['<span class="d">$</span> upload → cloud … 100%', "bad"],
+    ['<span class="d">$</span> archive переписок … готово', ""],
+    ['<span class="d">$</span> статус: данные у нас', "bad"],
+  ];
+
+  let started = false;
+  function startDrama(){
+    if (started) return;
+    started = true;
+
+    LOG.forEach(([html, cls], i) => {
+      const row = document.createElement("div");
+      if (cls) row.className = cls;
+      row.innerHTML = html;
+      setTimeout(() => logEl.appendChild(row), 130 + i * 190);
+    });
+
+    const linesDone = 130 + LOG.length * 190;
+
+    setTimeout(() => {
+      bar.classList.add("full");
+      const t0 = performance.now(), dur = 1500;
+      (function tick(now){
+        const p = Math.min(1, (now - t0) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        pctEl.textContent = Math.round(eased * 100);
+        filesEl.textContent = Math.round(eased * 14738).toLocaleString("ru-RU");
+        if (p < 1) requestAnimationFrame(tick);
+      })(t0);
+    }, linesDone);
+
+    setTimeout(() => okBtn.classList.add("ready"), linesDone + 1450);
+  }
+
+  const WISHES = [
+    "Желаю тебе столько счастья, сколько сейчас было паники. Пусть всё хорошее приходит без предупреждения, а плохое — только в виде таких вот глупых розыгрышей.",
+    "Пусть в этом году сбудется всё, о чём ты молча мечтаешь, а проблемы решаются одной кнопкой «ОК». Ты этого достойна.",
+  ];
+  wishEl.textContent = WISHES[Math.floor(Math.random() * WISHES.length)];
+
+  okBtn.addEventListener("click", () => {
+    if (navigator.vibrate) navigator.vibrate([12, 60, 12]);
+    hack.style.opacity = "0";
+    hack.style.transform = "scale(1.04)";
+    setTimeout(() => {
+      hack.hidden = true;
+      bday.hidden = false;
+      document.title = "С днём рождения, Ангелина!";
+      requestAnimationFrame(() => bday.classList.add("show"));
+      confettiStart();
+      balloons();
+    }, 480);
+  });
+
+  function balloons(){
+    const glyphs = ["🎈","🎈","🎈","🎁","💖","✨","🎉"];
+    for (let i = 0; i < 14; i++){
+      const b = document.createElement("div");
+      b.className = "balloon";
+      b.textContent = glyphs[i % glyphs.length];
+      b.style.left = (Math.random() * 100).toFixed(1) + "%";
+      b.style.fontSize = (22 + Math.random() * 30).toFixed(0) + "px";
+      b.style.animationDuration = (9 + Math.random() * 8).toFixed(1) + "s";
+      b.style.animationDelay = (Math.random() * 9).toFixed(1) + "s";
+      bday.appendChild(b);
+    }
+  }
+
+  function confettiStart(){
+    const cv = document.getElementById("confetti");
+    const ctx = cv.getContext("2d");
+    let W = 0, H = 0;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const colors = ["#ffffff","#ffd93d","#ff5c8a","#7af7c7","#8b46ff","#2ec7ff","#ff8f4d"];
+    const parts = [];
+
+    function resize(){
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = W * dpr; cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    const N = window.innerWidth < 560 ? 90 : 150;
+    for (let i = 0; i < N; i++){
+      parts.push({
+        x: Math.random() * W,
+        y: -Math.random() * H * 0.9,
+        w: 6 + Math.random() * 7,
+        h: 8 + Math.random() * 10,
+        vy: 1.4 + Math.random() * 2.6,
+        vx: -0.7 + Math.random() * 1.4,
+        rot: Math.random() * Math.PI * 2,
+        vr: -0.08 + Math.random() * 0.16,
+        c: colors[(Math.random() * colors.length) | 0],
+        sway: Math.random() * Math.PI * 2
+      });
+    }
+
+    let t = 0;
+    (function frame(){
+      t += 0.012;
+      ctx.clearRect(0, 0, W, H);
+      for (const p of parts){
+        p.y += p.vy;
+        p.x += p.vx + Math.sin(t + p.sway) * 0.8;
+        p.rot += p.vr;
+        if (p.y > H + 30){ p.y = -20; p.x = Math.random() * W; }
+        if (p.x < -30) p.x = W + 20;
+        if (p.x > W + 30) p.x = -20;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.c;
+        ctx.globalAlpha = 0.95;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * (0.55 + Math.abs(Math.cos(p.rot)) * 0.45));
+        ctx.restore();
+      }
+      requestAnimationFrame(frame);
+    })();
+  }
+
+  if (document.readyState === "complete") startDrama();
+  else window.addEventListener("load", startDrama);
+})();
+</script>
+</body>
+</html>
