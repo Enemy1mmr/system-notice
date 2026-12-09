@@ -170,32 +170,23 @@
   }
   .counter b{color:var(--red-soft);font-weight:600}
 
-  .btn{
-    margin-top:30px;
-    appearance:none;
-    cursor:pointer;
+  .err{
+    margin-top:26px;
     font-family:var(--mono);
-    font-size:clamp(15px,4vw,17px);
-    font-weight:700;
-    letter-spacing:.22em;
+    font-weight:800;
+    font-size:clamp(24px,7.4vw,44px);
+    line-height:1;
+    letter-spacing:.14em;
     text-transform:uppercase;
-    color:#fff;
-    background:rgba(255,45,63,.1);
-    border:1.5px solid var(--red);
-    border-radius:12px;
-    padding:16px 54px;
-    box-shadow:0 0 0 0 rgba(255,45,63,.5), inset 0 0 24px rgba(255,45,63,.12);
-    transition:background .2s ease, box-shadow .3s ease, transform .12s ease, opacity .3s ease;
+    color:var(--red);
+    text-shadow:
+      0 0 18px rgba(255,45,63,.85),
+      0 0 54px rgba(255,45,63,.45);
     opacity:0;
-    pointer-events:none;
+    transform:translateY(8px) scale(.96);
+    transition:opacity .22s ease, transform .22s ease;
   }
-  .btn.ready{opacity:1;pointer-events:auto;animation:okPulse 2.2s ease-in-out infinite}
-  @keyframes okPulse{
-    0%,100%{box-shadow:0 0 0 0 rgba(255,45,63,.45), inset 0 0 24px rgba(255,45,63,.12)}
-    50%{box-shadow:0 0 0 10px rgba(255,45,63,0), inset 0 0 34px rgba(255,45,63,.22)}
-  }
-  .btn:hover{background:var(--red);color:#0a0a0a;animation:none;box-shadow:0 0 34px rgba(255,45,63,.55)}
-  .btn:active{transform:scale(.97)}
+  .err.show{opacity:1;transform:none;animation:glitch .6s steps(2,end) 2}
 
   /* ============ ЭКРАН 2: ДР ============ */
   .bday{
@@ -314,7 +305,7 @@
     <div class="bar-wrap"><div class="bar" id="bar"></div></div>
     <div class="counter"><b id="pct">0</b>% · <b id="files">0</b> файлов отправлено</div>
 
-    <button class="btn" id="ok" type="button">ОК</button>
+    <div class="err" id="err" role="alert">ERROR 404</div>
   </div>
 </section>
 
@@ -341,7 +332,7 @@
   const bar     = document.getElementById("bar");
   const pctEl   = document.getElementById("pct");
   const filesEl = document.getElementById("files");
-  const okBtn   = document.getElementById("ok");
+  const errEl   = document.getElementById("err");
   const wishEl  = document.getElementById("wish");
 
   const LOG = [
@@ -379,17 +370,23 @@
       })(t0);
     }, linesDone);
 
-    setTimeout(() => okBtn.classList.add("ready"), linesDone + 1450);
+    setTimeout(() => {
+      errEl.classList.add("show");
+      if (navigator.vibrate) navigator.vibrate([30, 60, 30]);
+      setTimeout(reveal, 1500);
+    }, linesDone + 1450);
   }
 
   const WISHES = [
     "Желаю тебе столько счастья, сколько сейчас было паники. Пусть всё хорошее приходит без предупреждения, а плохое — только в виде таких вот глупых розыгрышей.",
-    "Пусть в этом году сбудется всё, о чём ты молча мечтаешь, а проблемы решаются одной кнопкой «ОК». Ты этого достойна.",
+    "Пусть в этом году сбудется всё, о чём ты молча мечтаешь, а проблемы решаются сами собой. Ты этого достойна.",
   ];
   wishEl.textContent = WISHES[Math.floor(Math.random() * WISHES.length)];
 
-  okBtn.addEventListener("click", () => {
-    if (navigator.vibrate) navigator.vibrate([12, 60, 12]);
+  let revealed = false;
+  function reveal(){
+    if (revealed) return;
+    revealed = true;
     hack.style.opacity = "0";
     hack.style.transform = "scale(1.04)";
     setTimeout(() => {
@@ -400,7 +397,7 @@
       confettiStart();
       balloons();
     }, 480);
-  });
+  }
 
   function balloons(){
     const glyphs = ["🎈","🎈","🎈","🎁","💖","✨","🎉"];
